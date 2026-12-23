@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claim Denial Triage</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">Claim Denial Triage</a>
+      <div class="topbar-actions">
+        <span class="demo-label">Synthetic data</span>
+        <button class="button button-outline" type="button" id="open-import">Import records</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="queue" aria-labelledby="queue-title">
+      <div class="queue-heading">
+        <h1 id="queue-title">Review queue</h1>
+        <label class="field">
+          <span>Status</span>
+          <select id="status-filter">
+            <option value="">All statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="NEEDS_REVIEW">Needs review</option>
+            <option value="RESOLVED">Resolved</option>
+          </select>
+        </label>
+      </div>
+      <p id="queue-message" class="queue-message" role="status"></p>
+      <ul id="case-list" class="case-list" aria-label="Cases"></ul>
+      <button id="more-cases" class="button button-outline more-cases" type="button" hidden>Load more</button>
+    </aside>
+
+    <div class="case-workspace">
+      <p class="notice" id="page-message" role="status" hidden></p>
+      <section id="empty-case" class="empty-case">
+        <h2>Select a case</h2>
+        <p>Review the submitted claim and payer response, then run an investigation or record a manual decision.</p>
+      </section>
+      <div id="case-detail" hidden>
+        <section class="case-header" aria-labelledby="case-title">
+          <div class="case-reference">
+            <span id="case-id"></span>
+            <span id="case-status" class="status"></span>
+          </div>
+          <h2 id="case-title"></h2>
+          <p id="case-reason"></p>
+          <dl class="case-facts" id="case-facts"></dl>
+        </section>
+
+        <section class="panel" aria-labelledby="evidence-title">
+          <h3 id="evidence-title">Case evidence</h3>
+          <div id="evidence" class="evidence-grid"></div>
+        </section>
+
+        <section class="panel investigation" aria-labelledby="investigation-title">
+          <div class="section-heading">
+            <h3 id="investigation-title">AI investigation</h3>
+            <button id="investigate" class="button button-primary" type="button">Investigate case</button>
+          </div>
+          <p id="investigation-message" class="section-message" role="status"></p>
+          <div id="finding" hidden>
+            <h4 id="finding-title"></h4>
+            <p id="finding-explanation"></p>
+            <p id="finding-action"></p>
+            <ul id="finding-citations" class="citations" aria-label="Cited evidence"></ul>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="decision-title">
+          <h3 id="decision-title">Analyst decision</h3>
+          <p id="decision-message" class="section-message" role="status"></p>
+          <form id="decision-form">
+            <div class="form-grid">
+              <label class="field"><span>Analyst name</span><input name="analyst" required maxlength="100" autocomplete="name"></label>
+              <label class="field"><span>Case status</span><select name="to_status" required id="decision-status"></select></label>
+            </div>
+            <label class="field" id="finding-review-field" hidden>
+              <span>AI finding review</span>
+              <select name="finding_review">
+                <option value="">Record a manual decision</option>
+                <option value="AGREED">Agree with the finding</option>
+                <option value="CORRECTED">Correct the finding</option>
+              </select>
+            </label>
+            <label class="field"><span>Review note</span><textarea name="note" rows="3" required maxlength="2000"></textarea></label>
+            <button id="save-decision" class="button button-primary" type="submit">Save decision</button>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="history-title">
+          <h3 id="history-title">Decision history</h3>
+          <p id="empty-history" class="muted">No decisions recorded yet.</p>
+          <ol id="decision-history" class="history"></ol>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <div class="section-heading">
+      <h2 id="import-title">Import records</h2>
+      <button id="close-import" class="button button-outline" type="button">Close</button>
+    </div>
+    <p>Start with the bundled batch or upload three synthetic CSV files.</p>
+    <button id="import-sample" class="button button-outline" type="button">Import sample batch</button>
+    <p id="import-message" class="section-message" role="status"></p>
+    <form id="import-form">
+      <label class="field"><span>Submitted claims</span><input type="file" name="claims" accept=".csv,text/csv" required></label>
+      <label class="field"><span>Payer remittances</span><input type="file" name="remittances" accept=".csv,text/csv" required></label>
+      <label class="field"><span>Authorizations</span><input type="file" name="authorizations" accept=".csv,text/csv" required></label>
+      <button id="import-files" class="button button-primary" type="submit">Import CSVs</button>
+    </form>
+  </dialog>
+</body>
+</html>

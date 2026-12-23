@@ -1,0 +1,7 @@
+claim_line_id,claim_id,member_id,service_code,service_date,submitted_cents,authorization_ref
+CL-101,C-101,M-001,SVC-A,2026-01-10,10000,
+CL-102,C-102,M-002,SVC-B,2026-01-12,15000,
+CL-103,C-103,M-003,SVC-C,2026-01-13,9000,
+CL-104,C-104,M-003,SVC-C,2026-01-13,9500,
+CL-105,C-105,M-004,SVC-B,2026-01-14,15000,
+CL-106,C-106,M-005,SVC-D,2026-01-15,20000,

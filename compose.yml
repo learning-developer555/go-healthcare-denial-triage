@@ -1,0 +1,53 @@
+x-app-image: &app-image
+  image: denial-triage:local
+  build: .
+  profiles: [app]
+
+x-database-url: &database-url ${CONTAINER_DATABASE_URL:-postgres://${POSTGRES_USER:-triage}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-denial_triage}?sslmode=disable}
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-triage}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env for the local demo}
+      POSTGRES_DB: ${POSTGRES_DB:-denial_triage}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - triage_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    <<: *app-image
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: *database-url
+    command: ['sh', '-ec', 'exec migrate -path /app/migrations -database "$$DATABASE_URL" up']
+
+  app:
+    <<: *app-image
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: *database-url
+      HTTP_ADDR: "0.0.0.0:8081"
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8084}:8081"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  triage_postgres:

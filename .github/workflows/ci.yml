@@ -1,0 +1,42 @@
+name: Go checks and workspace smoke test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go build ./...
+      - run: node --check internal/caseui/assets/app.js
+      - name: Start the containerized workspace
+        run: |
+          docker compose --env-file .env.example --profile app build app
+          docker compose --env-file .env.example --profile app up --no-build -d --wait app
+      - name: Smoke test synthetic review workflow
+        run: python3 scripts/smoke.py
+      - name: Run Go and PostgreSQL integration tests
+        env:
+          TEST_DATABASE_URL: postgres://triage:local-triage-demo@127.0.0.1:55432/denial_triage_test?sslmode=disable
+        run: |
+          docker compose --env-file .env.example exec -T postgres createdb -U triage denial_triage_test
+          go test -race -count=1 -timeout=90s ./...
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose --env-file .env.example --profile app logs --tail 100
+      - name: Clean up CI containers
+        if: always()
+        run: docker compose --env-file .env.example --profile app down --volumes
